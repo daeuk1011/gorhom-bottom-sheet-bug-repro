@@ -1,50 +1,58 @@
-# Welcome to your Expo app 👋
+# gorhom-bottom-sheet-minimal-repro
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This repository is a minimal reproduction for a bug found in `@gorhom/react-native-bottom-sheet`.
 
-## Get started
+---
 
-1. Install dependencies
+## 🐞 Issue Description
 
-   ```bash
-   npm install
-   ```
+- When using **two bottom sheets with refs**,
+  after opening & closing the left sheet and then opening & closing the right sheet,
+  the **left sheet automatically reopens without any button press**.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## 📱 Environment
 
-In the output, you'll find options to open the app in a
+- `@gorhom/bottom-sheet`: 5.2.3
+- `react-native`: 0.79.5
+- `react-native-reanimated`: 3.17.4
+- `react-native-gesture-handler`: 2.24.0
+- Platform: iOS
+- Device: **Real device (development build)**  
+  ⚠️ Not reproducible on iOS Simulator
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 🔄 Steps to Reproduce
 
-## Get a fresh project
+1. Tap the **left button** → left bottom sheet opens.
+2. Close the left bottom sheet.
+3. Tap the **right button** → right bottom sheet opens.
+4. Close the right bottom sheet.
+5. **Unexpected behavior:** the left bottom sheet reopens automatically.
 
-When you're ready, run:
+---
+
+## ✅ Expected Behavior
+
+- After closing the right bottom sheet, **no other sheet should reopen automatically**.
+
+---
+
+## 🚨 Actual Behavior
+
+- After closing the right bottom sheet,  
+  the **left bottom sheet unexpectedly reopens** even though no button was pressed.
+- This only occurs on **iOS real device (development build)**.
+
+---
+
+## ▶️ Demo
+
+Run the following commands:
 
 ```bash
-npm run reset-project
+npm install
+npm run ios   # install on a real iOS device
 ```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

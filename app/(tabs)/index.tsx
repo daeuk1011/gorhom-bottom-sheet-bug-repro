@@ -1,64 +1,172 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Image } from "expo-image";
+import { Dimensions, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import { HelloWave } from "@/components/HelloWave";
+import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import {
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+  BottomSheetModal,
+  BottomSheetScrollView,
+  useBottomSheetSpringConfigs,
+} from "@gorhom/bottom-sheet";
+import { useCallback, useRef } from "react";
+
+const screenHeight = Dimensions.get("window").height;
 
 export default function HomeScreen() {
+  const ref1 = useRef<BottomSheetModal>(null);
+  const ref2 = useRef<BottomSheetModal>(null);
+
+  const animationConfigs = useBottomSheetSpringConfigs({
+    damping: 80,
+    overshootClamping: true,
+    restDisplacementThreshold: 0.1,
+    restSpeedThreshold: 0.1,
+    stiffness: 500,
+  });
+
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.5} />
+    ),
+    []
+  );
+
+  const handlePresentModalPress1 = useCallback(() => {
+    console.log("Pressed 1");
+    ref1.current?.present();
+  }, []);
+
+  const handlePresentModalPress2 = useCallback(() => {
+    console.log("Pressed 2");
+    ref2.current?.present();
+  }, []);
+
   return (
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
+      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
+      headerImage={<Image source={require("@/assets/images/partial-react-logo.png")} style={styles.reactLogo} />}
+    >
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">Welcome!</ThemedText>
         <HelloWave />
       </ThemedView>
+
+      <ThemedView style={{ flexDirection: "row", gap: 16 }}>
+        <Pressable
+          onPress={handlePresentModalPress1}
+          style={({ pressed }) => [
+            { height: 45, justifyContent: "center", alignItems: "center", flex: 1 },
+            {
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+              backgroundColor: pressed ? "green" : "red",
+              transition: {
+                transform: "0.3s ease-in-out",
+                backgroundColor: "0.3s ease-in-out",
+              },
+            },
+          ]}
+        >
+          <ThemedText type="title">Test One</ThemedText>
+        </Pressable>
+
+        <Pressable
+          onPress={handlePresentModalPress2}
+          style={({ pressed }) => [
+            { height: 45, justifyContent: "center", alignItems: "center", flex: 1 },
+            {
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+              backgroundColor: pressed ? "green" : "blue",
+              transition: {
+                transform: "0.3s ease-in-out",
+                backgroundColor: "0.3s ease-in-out",
+              },
+            },
+          ]}
+        >
+          <ThemedText type="title">Test Two</ThemedText>
+        </Pressable>
+      </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
+          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes. Press{" "}
           <ThemedText type="defaultSemiBold">
             {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
+              ios: "cmd + d",
+              android: "cmd + m",
+              web: "F12",
             })}
-          </ThemedText>{' '}
+          </ThemedText>{" "}
           to open developer tools.
         </ThemedText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
+        <ThemedText>{`Tap the Explore tab to learn more about what's included in this starter app.`}</ThemedText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
         <ThemedText>
           {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
+          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{" "}
+          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{" "}
+          <ThemedText type="defaultSemiBold">app</ThemedText> to{" "}
           <ThemedText type="defaultSemiBold">app-example</ThemedText>.
         </ThemedText>
       </ThemedView>
+
+      <BottomSheetModal
+        backgroundStyle={{ backgroundColor: "white" }}
+        handleIndicatorStyle={{ backgroundColor: "black" }}
+        enablePanDownToClose
+        ref={ref1}
+        maxDynamicContentSize={screenHeight / 1.5}
+        backdropComponent={renderBackdrop}
+        animationConfigs={animationConfigs}
+      >
+        <BottomSheetScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
+          scrollEnabled={false}
+        >
+          <View style={{ paddingBottom: 40 }}>
+            <Text>Test One</Text>
+          </View>
+        </BottomSheetScrollView>
+      </BottomSheetModal>
+
+      <BottomSheetModal
+        backgroundStyle={{ backgroundColor: "white" }}
+        handleIndicatorStyle={{ backgroundColor: "black" }}
+        enablePanDownToClose
+        ref={ref2}
+        maxDynamicContentSize={screenHeight / 1.5}
+        backdropComponent={renderBackdrop}
+        animationConfigs={animationConfigs}
+      >
+        <BottomSheetScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
+          scrollEnabled={false}
+        >
+          <View style={{ paddingBottom: 40 }}>
+            <Text>Test Two</Text>
+          </View>
+        </BottomSheetScrollView>
+      </BottomSheetModal>
     </ParallaxScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
   stepContainer: {
@@ -70,6 +178,6 @@ const styles = StyleSheet.create({
     width: 290,
     bottom: 0,
     left: 0,
-    position: 'absolute',
+    position: "absolute",
   },
 });
